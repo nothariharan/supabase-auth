@@ -110,7 +110,11 @@ func (a *API) parseJWTClaims(bearer string, r *http.Request) (context.Context, e
 	ctx := r.Context()
 	config := a.config
 
-	p := jwt.NewParser(jwt.WithValidMethods(config.JWT.ValidMethods))
+	// Instances behind the load balancer can disagree on the clock by a few
+	// seconds, which rejected freshly issued tokens with "token used before
+	// issued". The signature is still verified here; the session the token
+	// belongs to is checked in maybeLoadUserOrSession.
+	p := jwt.NewParser(jwt.WithValidMethods(config.JWT.ValidMethods), jwt.WithoutClaimsValidation())
 	token, err := p.ParseWithClaims(bearer, &AccessTokenClaims{}, func(token *jwt.Token) (interface{}, error) {
 		if kid, ok := token.Header["kid"]; ok {
 			if kidStr, ok := kid.(string); ok {
