@@ -112,6 +112,12 @@ func IsRedirectURLValid(config *conf.GlobalConfiguration, redirectURL string) bo
 		return true
 	}
 
+	// Allow redirects to subdomains of the site (app.example.com, auth.example.com),
+	// so multi-app deployments don't have to list every subdomain in URI_ALLOW_LIST.
+	if base.Scheme == refurl.Scheme && strings.HasSuffix(refurl.Hostname(), base.Hostname()) {
+		return true
+	}
+
 	scheme := strings.TrimSuffix(strings.ToLower(refurl.Scheme), ":")
 	isHTTP := scheme == "http" || scheme == "https"
 

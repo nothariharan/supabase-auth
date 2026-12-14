@@ -104,6 +104,25 @@ func TestIsRedirectURLValidSameOrigin(t *tst.T) {
 	}
 }
 
+func testIsRedirectURLValidSubdomains(t *tst.T) {
+	cases := []struct {
+		desc        string
+		redirectURL string
+		want        bool
+	}{
+		{desc: "subdomain allowed", redirectURL: "https://app.example.com/callback", want: true},
+		{desc: "nested subdomain allowed", redirectURL: "https://a.b.example.com/", want: true},
+		{desc: "lookalike domain rejected", redirectURL: "https://evilexample.com/", want: false},
+		{desc: "scheme downgrade on subdomain rejected", redirectURL: "http://app.example.com/", want: false},
+	}
+	for _, c := range cases {
+		t.Run(c.desc, func(t *tst.T) {
+			config := &conf.GlobalConfiguration{SiteURL: "https://example.com"}
+			require.Equal(t, c.want, IsRedirectURLValid(config, c.redirectURL))
+		})
+	}
+}
+
 func TestGetIPAddressWithSBFF(t *tst.T) {
 	testCases := []struct {
 		name       string
