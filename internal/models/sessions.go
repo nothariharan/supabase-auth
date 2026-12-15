@@ -96,6 +96,8 @@ type Session struct {
 	OAuthClientID *uuid.UUID `json:"oauth_client_id" db:"oauth_client_id"`
 	Scopes        *string    `json:"scopes,omitempty" db:"scopes"` // OAuth scopes granted for this session
 
+	LastActivityAt time.Time `json:"last_activity_at" db:"last_activity_at"`
+
 	RefreshTokenHmacKey *string `json:"-" db:"refresh_token_hmac_key"`
 	RefreshTokenCounter *int64  `json:"-" db:"refresh_token_counter"`
 }
